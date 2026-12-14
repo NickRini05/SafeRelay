@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Staffing Dashboard - SafeRelay</title>
+    <link rel="stylesheet" href="/static/saferelay/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css?family=Lato:300,400,700,300italic,400italic,700italic&amp;display=swap">
+</head>
+
+<body>
+    {% include 'includes/navbar.html' %}
+
+    <div class="container" style="padding: 24px 12px;">
+        <h1>Staffing Dashboard</h1>
+        <p>View technician availability and support group staffing</p>
+
+        <form action="{{ url_for('staffing_dashboard') }}" method="get" class="mb-3">
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="dashboard-department">Department</label>
+                    <select class="form-select" id="dashboard-department" name="department">
+                        <option value="">All Departments</option>
+                        {% for department in departments %}
+                        <option value="{{ department.departmentid }}"
+                                {% if department.is_selected %}selected{% endif %}>
+                            {{ department.deptname }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="dashboard-role">Role</label>
+                    <select class="form-select" id="dashboard-role" name="role">
+                        <option value="">All Roles</option>
+                        <option value="technician"
+                                {% if role == 'technician' %}selected{% endif %}>Technician</option>
+                        <option value="shiftlead"
+                                {% if role == 'shiftlead' %}selected{% endif %}>Shift Lead</option>
+                        <option value="admin"
+                                {% if role == 'admin' %}selected{% endif %}>Administrator</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary mt-3" type="submit">Apply Filters</button>
+            <a class="btn btn-secondary mt-3" href="{{ url_for('staffing_dashboard') }}">Clear</a>
+        </form>
+        <div class="row mt-3">
+    <div class="col">
+        <h2 class="h6">Active Technicians by Specialty</h2>
+        {% if specialty_counts %}
+        <div id="specialty-chart"></div>
+        {% else %}
+        <p>No specialty results match the selected filters.</p>
+        {% endif %}
+    </div>
+
+    <div class="col">
+        <h2 class="h6">Active Technicians by Department</h2>
+        {% if department_counts %}
+        <div id="department-chart"></div>
+        {% else %}
+        <p>No department results match the selected filters.</p>
+        {% endif %}
+    </div>
+</div>
+        <div class="table-responsive mt-3">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Breakdown</th>
+                        <th>Category</th>
+                        <th>Active Technicians</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in specialty_counts %}
+                    <tr>
+                        <td>Specialty</td>
+                        <td>{{ row.category }}</td>
+                        <td>{{ row.total }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% for row in department_counts %}
+                    <tr>
+                        <td>Department</td>
+                        <td>{{ row.category }}</td>
+                        <td>{{ row.total }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not specialty_counts and not department_counts %}
+                    <tr>
+                        <td colspan="3">No staffing results match the selected filters.</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <a class="btn btn-secondary" href="/technicians">Back to Technicians</a>
+    </div>
+
+    <footer class="bg-light footer" style="padding: 16px 0px;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 text-center text-lg-start h-100 my-auto">
+                    <p class="text-muted mb-4 mb-lg-0 small">© SafeRelay 2026. All Rights Reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/saferelay/bootstrap/js/bootstrap.min.js"></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+
+<script>
+    FusionCharts.ready(function () {
+        {% if specialty_counts %}
+        let specialtyChart = new FusionCharts({
+            type: "column2d",
+            renderAt: "specialty-chart",
+            width: "100%",
+            height: "320",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    xAxisName: "Specialty",
+                    yAxisName: "Active Technicians",
+                    formatNumberScale: "0"
+                },
+                data: [
+                    {% for row in specialty_counts %}
+                    {
+                        label: {{ row.category | tojson }},
+                        value: {{ row.total | string | tojson }}
+                    },
+                    {% endfor %}
+                ]
+            }
+        });
+
+        specialtyChart.render();
+        {% endif %}
+
+        {% if department_counts %}
+        let departmentChart = new FusionCharts({
+            type: "pie2d",
+            renderAt: "department-chart",
+            width: "100%",
+            height: "320",
+            dataFormat: "json",
+            dataSource: {
+                chart: {
+                    formatNumberScale: "0"
+                },
+                data: [
+                    {% for row in department_counts %}
+                    {
+                        label: {{ row.category | tojson }},
+                        value: {{ row.total | string | tojson }}
+                    },
+                    {% endfor %}
+                ]
+            }
+        });
+
+        departmentChart.render();
+        {% endif %}
+    });
+</script>
+</body>
+
+</html>

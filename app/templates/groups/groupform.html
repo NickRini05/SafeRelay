@@ -1,0 +1,46 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}{{ 'Edit' if gid else 'Create' }} Support Group{% endblock %}
+{% block heading %}{{ 'Edit' if gid else 'Create' }} Support Group{% endblock %}
+{% block desc %}Enter group details and manage who belongs to it.{% endblock %}
+{% block content %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<div class="row">
+  <div class="col-md-6"><div class="card mb-3"><div class="card-body">
+    <h5 class="card-title">Group details</h5>
+    <form method="post">
+      <label class="form-label">Group name</label>
+      <input class="form-control mb-2" name="groupname" maxlength="60" required value="{{ g.groupname }}">
+      <label class="form-label">Description</label>
+      <textarea class="form-control mb-2" name="groupdesc" rows="3" maxlength="300">{{ g.groupdesc or '' }}</textarea>
+      <label class="form-label">Type</label>
+      <select class="form-select mb-2" name="grouptype">
+        {% for t in ['Location','Category'] %}<option {{ 'selected' if g.grouptype == t }}>{{ t }}</option>{% endfor %}</select>
+      <label class="form-label">Location / Category</label>
+      <input class="form-control mb-2" name="grouptypevalue" maxlength="60" required value="{{ g.grouptypevalue }}">
+      <label class="form-label">Privacy level</label>
+      <select class="form-select mb-2" name="privacylevel">
+        {% for p in ['Internal','Confidential','Restricted','Private'] %}<option {{ 'selected' if g.privacylevel == p }}>{{ p }}</option>{% endfor %}</select>
+      <label class="form-label">Owner</label>
+      <select class="form-select mb-3" name="owneremail">
+        {% for t in techs %}<option value="{{ t.email }}" {{ 'selected' if g.owneremail == t.email }}>{{ t.firstname }} {{ t.lastname }}</option>{% endfor %}</select>
+      <button class="btn btn-primary">Save group</button>
+      <a class="btn btn-link" href="{{ url_for('groups') }}">Cancel</a>
+    </form></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h5 class="card-title">Members</h5>
+    {% if not gid %}<p class="text-secondary">Save the group first, then add members here.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('member_add', gid=gid) }}" class="d-flex gap-2 mb-3">
+      <select class="form-select" name="email">
+        {% for t in techs if t.email not in current %}<option value="{{ t.email }}">{{ t.firstname }} {{ t.lastname }}</option>{% endfor %}</select>
+      <button class="btn btn-outline-primary">Add</button></form>
+    <table class="table"><thead><tr><th>Name</th><th>Role</th><th></th></tr></thead><tbody>
+      {% for m in members %}
+      <tr><td>{{ m.firstname }} {{ m.lastname }}</td><td>{{ m.memberrole }}</td>
+        <td>{% if m.memberrole != 'Owner' %}
+          <form method="post" action="{{ url_for('member_remove', gid=gid, mid=m.groupmemberid) }}">
+            <button class="btn btn-sm btn-outline-danger">Remove</button></form>{% endif %}</td></tr>
+      {% endfor %}</tbody></table>
+    {% endif %}</div></div></div>
+</div>
+{% endblock %}

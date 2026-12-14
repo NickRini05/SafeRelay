@@ -1,0 +1,142 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}Handoff Inbox{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+{% include 'includes/messaging_tabs.html' %}
+<div class="container py-4">
+
+        <h1>Handoff Inbox</h1>
+
+        <p class="text-muted">
+            Handoffs received by {{ session.get('email') }}
+        </p>
+
+        {% if created %}
+
+            <div class="alert alert-success">
+                Handoff created successfully!
+            </div>
+
+        {% endif %}
+
+        {% if acknowledged %}
+
+            <div class="alert alert-success">
+                Handoff acknowledged successfully!
+            </div>
+
+        {% endif %}
+
+        {% if handoffs %}
+
+            {% for handoff in handoffs %}
+
+                <div class="card mb-3">
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <h5>
+                                Handoff #{{ handoff.handoffid }}
+                            </h5>
+
+                            {% if handoff.handoffstatus == 'Pending' %}
+
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-success">
+                                    {{ handoff.handoffstatus }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <p>
+                            <strong>From:</strong>
+                            {{ handoff.fromemail }}
+                        </p>
+
+                        <p>
+                            <strong>To:</strong>
+                            {{ handoff.toemail }}
+                        </p>
+
+                        <p>
+                            <strong>Created:</strong>
+                            {{ handoff.createdat }}
+                        </p>
+
+                        <p>
+                            <strong>Handoff Notes:</strong>
+                            {{ handoff.handoffnotes or 'None' }}
+                        </p>
+
+                        <h6>Tickets</h6>
+
+                        {% for ticket in handoff.tickets %}
+
+                            <div class="border rounded p-3 mb-2">
+
+                                <strong>
+                                    Ticket #{{ ticket.ticketid }}
+                                </strong>
+
+                                <p class="mb-1">
+                                    {{ ticket.tickettitle }}
+                                </p>
+
+                                <small class="text-muted">
+                                    {{ ticket.itemnotes or 'No additional notes' }}
+                                </small>
+
+                            </div>
+
+                        {% endfor %}
+
+                        {% if handoff.handoffstatus == 'Pending' %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('acknowledge_handoff', handoff_id=handoff.handoffid) }}">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-success mt-2">
+                                    Acknowledge Handoff
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <p class="text-success mt-3">
+                                <strong>Acknowledged:</strong>
+                                {{ handoff.acknowledgedat }}
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="alert alert-info">
+                No handoffs found.
+            </div>
+
+        {% endif %}
+
+        <a href="/handoff-create" class="btn btn-primary">
+            Create New Handoff
+        </a>
+
+    </div>
+{% endblock %}

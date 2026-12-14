@@ -1,0 +1,19 @@
+{% set p = request.path %}
+<nav class="navbar navbar-expand bg-dark" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('index') }}">SafeRelay</a>
+    <ul class="navbar-nav me-auto">
+      {% if can_manage %}
+      <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith(('/technicians','/technician_profile','/add_technician','/deactivate_technician','/staffing_dashboard')) }}" href="{{ url_for('technician_list') }}">Technicians</a></li>
+      {% endif %}
+      <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith(('/conversation','/message','/communication')) }}" href="{{ url_for('conversation') }}">Messages</a></li>
+      <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/handoff') }}" href="{{ url_for('handoff_inbox') }}">Handoffs</a></li>
+      <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/groups') }}" href="{{ url_for('groups') }}">Support Groups</a></li>
+    </ul>
+    <span class="navbar-text me-3 d-none d-md-inline">{{ session.get('email') }}</span>
+    <form class="mb-0" method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="form_token" value="{{ session.get('logout_token', '') }}">
+      <button class="btn btn-primary" type="submit">Sign Out</button>
+    </form>
+  </div>
+</nav>

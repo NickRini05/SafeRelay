@@ -1,0 +1,35 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}{{ g.groupname }}{% endblock %}
+{% block heading %}{{ g.groupname }}{% endblock %}
+{% block desc %}{{ g.groupdesc or '' }}{% endblock %}
+{% block content %}
+<div class="mb-3 d-flex justify-content-between align-items-center">
+  <span class="badge text-bg-{{ 'success' if g.groupstatus == 'Active' else 'warning' }} fs-6">{{ g.groupstatus }}</span>
+  {% if g.groupstatus == 'Active' and (session.get('techrole') == 'admin' or g.owneremail == session.get('email')) %}
+  <div><a class="btn btn-outline-secondary" href="{{ url_for('group_form', gid=g.groupid) }}">Edit</a>
+  <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#archiveModal">Archive group</button></div>
+  {% endif %}</div>
+<div class="row mb-3">
+  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-secondary">Type</small><div>{{ g.grouptype }}: {{ g.grouptypevalue }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-secondary">Privacy level</small><div>{{ g.privacylevel }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-secondary">Owner</small><div>{{ g.firstname }} {{ g.lastname }}</div></div></div></div>
+</div>
+<div class="row">
+  <div class="col-md-8"><h5>Members ({{ active }})</h5>
+    <table class="table"><thead class="table-light"><tr><th>Name</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+    {% for m in members %}<tr><td>{{ m.firstname }} {{ m.lastname }}</td><td>{{ m.memberrole }}</td>
+      <td>{{ m.joinedat.strftime('%Y-%m-%d') }}</td><td>{{ m.memberstatus }}</td></tr>{% endfor %}</tbody></table></div>
+  <div class="col-md-4"><h5>Linked tickets ({{ tickets|length }} open)</h5>
+    <ul class="list-group">
+    {% for t in tickets %}<li class="list-group-item">#{{ t.ticketid }} {{ t.tickettitle }}</li>
+    {% else %}<li class="list-group-item text-secondary">No open tickets.</li>{% endfor %}</ul></div>
+</div>
+<div class="modal fade" id="archiveModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h5 class="modal-title">Archive this group?</h5></div>
+  <div class="modal-body">This group has {{ active }} active member(s) and {{ tickets|length }} open ticket(s).
+    Archiving removes it from active lists. Message history is kept.</div>
+  <div class="modal-footer">
+    <form method="post" action="{{ url_for('group_archive', gid=g.groupid) }}">
+      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn btn-danger">Confirm archive</button></form></div></div></div></div>
+{% endblock %}

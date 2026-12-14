@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Technician Profile - SafeRelay</title>
+    <link rel="stylesheet" href="/static/saferelay/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Lato:300,400,700,300italic,400italic,700italic&amp;display=swap">
+</head>
+
+<body>
+    {% include 'includes/navbar.html' %}
+
+    <div class="container" style="padding: 24px 12px;">
+        <div class="row">
+            <div class="col">
+                <h1>Technician Profile</h1>
+                <p>View and manage technician information</p>
+            </div>
+        </div>
+
+        {% for message in get_flashed_messages(category_filter=['success']) %}
+        <div class="alert alert-success" role="alert">{{ message }}</div>
+        {% endfor %}
+
+        {% for message in get_flashed_messages(category_filter=['danger']) %}
+        <div class="alert alert-danger" role="alert">{{ message }}</div>
+        {% endfor %}
+
+        <form method="post" action="{{ url_for('technician_profile', email=technician.email, edit=1) }}">
+            {% if editing %}
+            <input type="hidden" name="form_token" value="{{ form_token }}">
+            {% endif %}
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="first-name">First Name</label>
+                    <input class="form-control" id="first-name" type="text" value="{{ technician.firstname }}" readonly>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="last-name">Last Name</label>
+                    <input class="form-control" id="last-name" type="text" value="{{ technician.lastname }}" readonly>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="profile-email">Email</label>
+                    <input class="form-control" id="profile-email" type="email" value="{{ technician.email }}" readonly>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="job-title">Job Title</label>
+                    <input class="form-control" id="job-title" name="jobtitle" type="text"
+                        value="{{ technician.jobtitle or '' }}" {% if not editing %}readonly{% endif %}>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="profile-department">Department</label>
+                    {% if editing %}
+                    <select class="form-select" id="profile-department" name="departmentid">
+                        <option value="">No department assigned</option>
+                        {% for option in departments %}
+                        <option value="{{ option.departmentid }}" {% if option.departmentid==technician.departmentid
+                            %}selected{% endif %}>
+                            {{ option.deptname }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% else %}
+                    <input class="form-control" id="profile-department" type="text"
+                        value="{% if department %}{{ department.deptname }}{% endif %}" readonly>
+                    {% endif %}
+                </div>
+                <div class="col">
+                    <label class="form-label" for="profile-role">Role</label>
+                    {% if editing %}
+                    <select class="form-select" id="profile-role" name="techrole">
+                        <option value="technician" {% if technician.techrole|lower=='technician' %}selected{% endif %}>
+                            Technician</option>
+                        <option value="shiftlead" {% if technician.techrole|lower=='shiftlead' %}selected{% endif %}>
+                            Shift Lead</option>
+                        <option value="admin" {% if technician.techrole|lower=='admin' %}selected{% endif %}>
+                            Administrator</option>
+                    </select>
+                    {% else %}
+                    <input class="form-control" id="profile-role" type="text" value="{{ technician.techrole }}"
+                        readonly>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="profile-status">Status</label>
+                    <input class="form-control" id="profile-status" type="text" value="{{ technician.accountstatus }}"
+                        readonly>
+                </div>
+                <div class="col">
+                    {% if editing %}
+                    <fieldset>
+                        <legend class="form-label">Specialty</legend>
+                        {% for option in specialty_options %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="specialty-{{ option.specialtyid }}"
+                                name="specialty_ids" value="{{ option.specialtyid }}" {% if option.specialtyid in
+                                assigned_ids %}checked{% endif %}>
+                            <label class="form-check-label" for="specialty-{{ option.specialtyid }}">
+                                {{ option.specialtyname }}
+                            </label>
+                        </div>
+                        {% else %}
+                        <p>No specialties available.</p>
+                        {% endfor %}
+                    </fieldset>
+                    {% else %}
+                    <label class="form-label" for="profile-specialty">Specialty</label>
+                    <input class="form-control" id="profile-specialty" type="text"
+                        value="{% for specialty in specialties %}{{ specialty.specialtyname }}{% if not loop.last %}, {% endif %}{% else %}No specialties assigned{% endfor %}"
+                        readonly>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row">
+                {% for group in support_groups %}
+                <div class="col-6">
+                    <label class="form-label" for="profile-group-{{ loop.index }}">
+                        Support Group {{ loop.index }}
+                    </label>
+                    <input class="form-control" id="profile-group-{{ loop.index }}" type="text"
+                        value="{{ group.groupname }}" readonly>
+                </div>
+                {% else %}
+                <div class="col-6">
+                    <label class="form-label" for="profile-group-1">Support Group 1</label>
+                    <input class="form-control" id="profile-group-1" type="text" value="No active support groups"
+                        readonly>
+                </div>
+                {% endfor %}
+
+                {% if support_groups|length < 2 %} <div class="col-6">
+                    <label class="form-label" for="profile-group-2">Support Group 2</label>
+                    <input class="form-control" id="profile-group-2" type="text" value="" readonly>
+            </div>
+            {% endif %}
+    </div>
+
+    <div class="row">
+        <div class="col">
+            {% if editing %}
+            <button class="btn btn-primary my-3" type="submit">Save Changes</button>
+            <a class="btn btn-outline-secondary ms-2"
+                href="{{ url_for('technician_profile', email=technician.email) }}">Cancel</a>
+            {% elif session.get('techrole') == 'admin' %}
+            <a class="btn btn-primary my-3"
+                href="{{ url_for('technician_profile', email=technician.email, edit=1) }}">Edit Technician</a>
+            {% if technician.accountstatus == 'Active' %}
+            <a class="btn btn-danger ms-2" href="{{ url_for('deactivate_technician', email=technician.email) }}">
+                Deactivate Technician
+            </a>
+            {% endif %}
+            {% endif %}
+        </div>
+        <div class="col">
+            <a class="btn btn-primary my-3" href="/technicians" style="background: var(--bs-secondary);">Back to
+                Technicians</a>
+        </div>
+    </div>
+    </form>
+    </div>
+
+    <footer class="bg-light footer" style="padding: 16px 0px;">
+        <div class="container">
+            <p class="text-muted mb-0 small">© SafeRelay 2026. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/static/saferelay/bootstrap/js/bootstrap.min.js"></script>
+</body>
+
+</html>

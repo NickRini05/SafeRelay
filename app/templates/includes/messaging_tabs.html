@@ -1,0 +1,10 @@
+{% set p = request.path %}
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/conversation') }}" href="{{ url_for('conversation') }}">Conversation</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/message-search') }}" href="{{ url_for('message_search') }}">Message Search</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/handoff-create') }}" href="{{ url_for('handoff_create') }}">Create Handoff</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/handoff-inbox') }}" href="{{ url_for('handoff_inbox') }}">Handoff Inbox</a></li>
+  {% if can_manage %}
+  <li class="nav-item"><a class="nav-link {{ 'active' if p.startswith('/communication') }}" href="{{ url_for('communication_dashboard') }}">Dashboard</a></li>
+  {% endif %}
+</ul>

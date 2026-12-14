@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign In - SafeRelay</title>
+    <link rel="stylesheet" href="/static/saferelay/bootstrap/css/bootstrap.min.css">
+</head>
+
+<body>
+    <nav class="navbar bg-dark" data-bs-theme="dark">
+        <div class="container">
+            <span class="navbar-brand">SafeRelay</span>
+        </div>
+    </nav>
+
+    <main class="container py-4" style="max-width: 480px;">
+        <h1>Sign In</h1>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="/login">
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <input class="form-control" id="email" name="email" type="email"
+                       value="{{ email or '' }}" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">Password</label>
+                <input class="form-control" id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+    </main>
+</body>
+
+</html>

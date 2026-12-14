@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <title>Add Technician - SafeRelay</title>
+    <link rel="stylesheet" href="/static/saferelay/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Lato:300,400,700,300italic,400italic,700italic&amp;display=swap">
+</head>
+
+<body>
+    {% include 'includes/navbar.html' %}
+
+    <div class="container" style="padding: 24px 12px;">
+        <h1>Add Technician</h1>
+        <p>Create a new campus IT technician profile</p>
+
+        <form method="post" action="{{ url_for('add_technician') }}">
+            <input type="hidden" name="form_token" value="{{ form_token }}">
+
+            {% if errors %}
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    {% for error in errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="firstname">First Name</label>
+                    <input class="form-control" id="firstname" name="firstname" type="text"
+                        value="{{ form.get('firstname', '') }}" placeholder="Enter first name" maxlength="40" required>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="lastname">Last Name</label>
+                    <input class="form-control" id="lastname" name="lastname" type="text"
+                        value="{{ form.get('lastname', '') }}" placeholder="Enter last name" maxlength="40" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email" type="email" value="{{ form.get('email', '') }}"
+                        placeholder="Enter email" maxlength="80" required>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="jobtitle">Job Title</label>
+                    <input class="form-control" id="jobtitle" name="jobtitle" type="text"
+                        value="{{ form.get('jobtitle', '') }}" placeholder="Enter job title" maxlength="60">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="departmentid">Department</label>
+                    <select class="form-select" id="departmentid" name="departmentid">
+                        <option value="">No department assigned</option>
+                        {% for department in departments %}
+                        <option value="{{ department.departmentid }}" {% if
+                            form.get('departmentid')==(department.departmentid | string) %}selected{% endif %}>
+                            {{ department.deptname }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="techrole">Role</label>
+                    <select class="form-select" id="techrole" name="techrole">
+                        <option value="technician" {% if form.get('techrole', 'technician' )=='technician' %}selected{%
+                            endif %}>
+                            Technician
+                        </option>
+                        <option value="shiftlead" {% if form.get('techrole')=='shiftlead' %}selected{% endif %}>
+                            Shift Lead
+                        </option>
+                        <option value="admin" {% if form.get('techrole')=='admin' %}selected{% endif %}>
+                            Administrator
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col">
+                    <label class="form-label" for="temporary-password">Temporary Password</label>
+                    <input class="form-control" id="temporary-password" name="password" type="password"
+                        placeholder="Enter temporary password" autocomplete="new-password" required>
+                </div>
+                <div class="col">
+                    <label class="form-label" for="accountstatus">Status</label>
+                    <input class="form-control" id="accountstatus" value="Active" readonly>
+                </div>
+            </div>
+
+            <fieldset class="mt-3">
+                <legend class="form-label">Specialties</legend>
+                <div class="row">
+                    {% for specialty in specialties %}
+                    <div class="col-md-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="specialty-{{ specialty.specialtyid }}"
+                                name="specialty_ids" value="{{ specialty.specialtyid }}" {% if (specialty.specialtyid |
+                                string) in selected_specialties %}checked{% endif %}>
+                            <label class="form-check-label" for="specialty-{{ specialty.specialtyid }}">
+                                {{ specialty.specialtyname }}
+                            </label>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="col">No specialties available.</div>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div class="row">
+                <div class="col">
+                    <button class="btn btn-primary my-3" type="submit">Add Technician</button>
+                </div>
+                <div class="col">
+                    <a class="btn btn-primary my-3" href="/technicians"
+                        style="background: var(--bs-secondary);">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <footer class="bg-light footer" style="padding: 16px 0px;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 text-center text-lg-start h-100 my-auto">
+                    <p class="text-muted mb-4 mb-lg-0 small">© SafeRelay 2026. All Rights Reserved.</p>
+                </div>
+                <div class="col-lg-6 text-center text-lg-end h-100 my-auto">
+                    <ul class="list-inline mb-0">
+                        <li class="list-inline-item"><a href="#"></a></li>
+                        <li class="list-inline-item"><a href="#"></a><a href="#"></a></li>
+                        <li class="list-inline-item"><a href="#"></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/saferelay/bootstrap/js/bootstrap.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deactivate Technician - SafeRelay</title>
+    <link rel="stylesheet" href="/static/saferelay/bootstrap/css/bootstrap.min.css">
+</head>
+<body>
+    <main class="container py-4">
+        <h1>Deactivate Technician</h1>
+        <p>
+            {{ technician.firstname }} {{ technician.lastname }}
+            ({{ technician.email }})
+        </p>
+
+        {% if blockers %}
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0">
+                {% for blocker in blockers %}
+                <li>{{ blocker }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if pending_handoffs %}
+        <h2 class="h5">Pending handoffs</h2>
+        <ul>
+            {% for handoff in pending_handoffs %}
+            <li>Handoff #{{ handoff.handoffid }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if owned_groups %}
+        <h2 class="h5">Active support groups owned by this technician</h2>
+        <ul>
+            {% for group in owned_groups %}
+            <li>{{ group.groupname }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if open_tickets %}
+        <div class="alert alert-warning">
+            <h2 class="h5">Open assigned tickets</h2>
+            <p>These tickets will remain assigned to this technician until they are reassigned.</p>
+            <ul class="mb-0">
+                {% for ticket in open_tickets %}
+                <li>#{{ ticket.ticketid }} {{ ticket.tickettitle }} ({{ ticket.ticketstatus }})</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if not blockers %}
+        <p>The account and its group memberships will become inactive. Message history will be preserved.</p>
+        <form method="post"
+              action="{{ url_for('deactivate_technician', email=technician.email) }}"
+              class="d-inline">
+            <input type="hidden" name="form_token" value="{{ form_token }}">
+            <button class="btn btn-danger" type="submit">Confirm Deactivation</button>
+        </form>
+        {% endif %}
+
+        <a class="btn btn-secondary"
+           href="{{ url_for('technician_profile', email=technician.email) }}">
+            {% if blockers %}Back to Profile{% else %}Cancel{% endif %}
+        </a>
+    </main>
+</body>
+</html>

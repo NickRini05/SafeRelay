@@ -1,0 +1,167 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}Communication Dashboard{% endblock %}
+{% block header %}{% endblock %}
+{% block head_extra %}
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+    <script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js"></script>
+{% endblock %}
+{% block content %}
+{% include 'includes/messaging_tabs.html' %}
+<div class="container py-4">
+
+        <h1>Communication Dashboard</h1>
+
+        <p class="text-muted">
+            Messaging and shift handoff activity for the SafeRelay test accounts.
+        </p>
+
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6>Active Messages</h6>
+                        <h2>{{ sent_count }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6>Deleted Messages</h6>
+                        <h2>{{ deleted_count }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6>Pending Handoffs</h6>
+                        <h2>{{ pending_count }}</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h6>Acknowledged Handoffs</h6>
+                        <h2>{{ acknowledged_count }}</h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FusionCharts -->
+        <div class="row g-4">
+
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-body">
+
+                        <h5>Messages by Day</h5>
+
+                        {% if daily_data %}
+                            <div id="messages-chart"></div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                No active message data available.
+                            </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-body">
+
+                        <h5>Handoff Status</h5>
+
+                        {% if total_handoffs > 0 %}
+                            <div id="handoff-chart"></div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                No handoff data available.
+                            </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+            <a href="/conversation" class="btn btn-primary">
+                View Messages
+            </a>
+
+            <a href="/handoff-inbox" class="btn btn-outline-primary">
+                View Handoffs
+            </a>
+        </div>
+
+    </div>
+{% endblock %}
+{% block scripts %}
+<script>
+        const dailyData = {{ daily_data | tojson }};
+        const handoffData = {{ handoff_data | tojson }};
+        const totalHandoffs = {{ total_handoffs | tojson }};
+
+        FusionCharts.ready(function () {
+
+            if (dailyData.length > 0) {
+
+                new FusionCharts({
+                    type: "column2d",
+                    renderAt: "messages-chart",
+                    width: "100%",
+                    height: "350",
+                    dataFormat: "json",
+                    dataSource: {
+                        chart: {
+                            caption: "Active Messages by Day",
+                            xAxisName: "Date",
+                            yAxisName: "Messages",
+                            decimals: "0",
+                            formatNumberScale: "0",
+                            theme: "fusion"
+                        },
+                        data: dailyData
+                    }
+                }).render();
+
+            }
+
+            if (totalHandoffs > 0) {
+
+                new FusionCharts({
+                    type: "doughnut2d",
+                    renderAt: "handoff-chart",
+                    width: "100%",
+                    height: "350",
+                    dataFormat: "json",
+                    dataSource: {
+                        chart: {
+                            caption: "Handoffs by Status",
+                            showPercentValues: "0",
+                            showValues: "1",
+                            decimals: "0",
+                            theme: "fusion"
+                        },
+                        data: handoffData
+                    }
+                }).render();
+
+            }
+
+        });
+    </script>
+{% endblock %}

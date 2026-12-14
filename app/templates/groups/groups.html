@@ -1,0 +1,49 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}Support Groups{% endblock %}
+{% block heading %}Support Groups{% endblock %}
+{% block desc %}Find and manage groups by location or issue category.{% endblock %}
+{% block content %}
+<div class="mb-3 text-end">
+  {% if can_manage %}
+  <a class="btn btn-outline-secondary" href="{{ url_for('group_dashboard') }}">Dashboard</a>
+  <a class="btn btn-primary" href="{{ url_for('group_form') }}">+ Create Group</a>
+  {% endif %}</div>
+<div class="row">
+  <div class="col-md-3"><div class="card mb-3"><div class="card-body">
+    <h5 class="card-title">Search filters</h5>
+    <form method="get">
+      <label class="form-label">Group name</label>
+      <input class="form-control mb-2" name="name" value="{{ name }}">
+      <label class="form-label">Type</label>
+      <select class="form-select mb-2" name="type">
+        <option value="">All</option>
+        {% for t in ['Location','Category'] %}<option {{ 'selected' if gtype == t }}>{{ t }}</option>{% endfor %}</select>
+      <label class="form-label">Privacy level</label>
+      <select class="form-select mb-2" name="privacy">
+        <option value="">All</option>
+        {% for p in ['Internal','Confidential','Restricted','Private'] %}<option {{ 'selected' if privacy == p }}>{{ p }}</option>{% endfor %}</select>
+      <label class="form-label">Owner</label>
+      <select class="form-select mb-2" name="owner">
+        <option value="">All</option>
+        {% for o in owners %}<option value="{{ o.email }}" {{ 'selected' if owner == o.email }}>{{ o.firstname }} {{ o.lastname }}</option>{% endfor %}</select>
+      <label class="form-label">Status</label>
+      <select class="form-select mb-3" name="status">
+        <option value="">All</option>
+        {% for s in ['Active','Archived'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn btn-primary">Search</button>
+      <a class="btn btn-link" href="{{ url_for('groups') }}">Clear</a>
+    </form></div></div></div>
+  <div class="col-md-9"><table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>Group</th><th>Type</th><th>Location / Category</th><th>Members</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for g in groups %}
+      <tr><td>{{ g.groupname }}</td><td>{{ g.grouptype }}</td><td>{{ g.grouptypevalue }}</td><td>{{ g.members }}</td>
+        <td><span class="badge text-bg-{{ 'success' if g.groupstatus == 'Active' else 'warning' }}">{{ g.groupstatus }}</span></td>
+        <td><a href="{{ url_for('group_detail', gid=g.groupid) }}">View</a>
+            {% if g.groupstatus == 'Active' and (session.get('techrole') == 'admin' or g.owneremail == session.get('email')) %} / <a href="{{ url_for('group_form', gid=g.groupid) }}">Edit</a>{% endif %}</td></tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-secondary">No groups found.</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

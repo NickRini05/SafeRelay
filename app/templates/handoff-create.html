@@ -1,0 +1,84 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}Create Handoff{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+{% include 'includes/messaging_tabs.html' %}
+<div class="container py-4">
+
+        <h1>Create Shift Handoff</h1>
+
+        <p class="text-muted">
+            Transfer a ticket from one technician to another.
+        </p>
+
+        <div class="card">
+            <div class="card-body">
+
+                <form method="POST" action="{{ url_for('handoff_create') }}">
+
+                    <div class="mb-3">
+                        <label class="form-label">From Technician</label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            value="{{ session.get('email') }}"
+                            readonly>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">To Technician</label>
+
+                        <select name="toemail" class="form-select" required>
+{% for r in receivers %}<option value="{{ r.email }}">{{ r.firstname }} {{ r.lastname }} - {{ r.email }}</option>{% endfor %}
+</select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ticket</label>
+
+                        <select name="ticketid" class="form-select" required>
+{% for t in tickets %}<option value="{{ t.ticketid }}">Ticket #{{ t.ticketid }} - {{ t.tickettitle }}</option>
+{% else %}<option value="">You have no open tickets</option>{% endfor %}
+</select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Handoff Notes</label>
+
+                        <textarea
+                            name="handoffnotes"
+                            class="form-control"
+                            rows="3"
+                            maxlength="500"
+                            placeholder="Describe the shift handoff..."
+                            required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ticket Notes</label>
+
+                        <textarea
+                            name="itemnotes"
+                            class="form-control"
+                            rows="3"
+                            maxlength="300"
+                            placeholder="What should the next technician know?"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Create Handoff
+                    </button>
+
+                    <a href="/handoff-inbox"
+                       class="btn btn-outline-secondary">
+                        View Handoff Inbox
+                    </a>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+{% endblock %}

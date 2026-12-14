@@ -1,0 +1,27 @@
+.my-auto {
+  margin-bottom: auto!important;
+  margin-top: auto!important;
+}
+
+.mb-0 {
+  margin-bottom: 0!important;
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem!important;
+}
+
+.ms-8 {
+  margin-left: 7.5rem !important;
+}
+
+.ms-auto {
+  margin-left: auto!important;
+}
+
+@media (min-width:992px) {
+  .mb-lg-0 {
+    margin-bottom: 0!important;
+  }
+}
+

@@ -1,0 +1,22 @@
+{% extends "layouts/sr_base.html" %}
+{% block title %}Home{% endblock %}
+{% block heading %}SafeRelay Home{% endblock %}
+{% block desc %}Signed in as {{ session.get('email') }}.{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <h5 class="card-title">Messages</h5><p class="text-secondary">Send and search encrypted, ticket-linked messages.</p>
+    <a class="btn btn-primary" href="{{ url_for('conversation') }}">Open messages</a></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <h5 class="card-title">Shift handoffs</h5><p class="text-secondary">Hand off open tickets and acknowledge what you receive.</p>
+    <a class="btn btn-primary" href="{{ url_for('handoff_inbox') }}">Handoff inbox</a></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <h5 class="card-title">Support groups</h5><p class="text-secondary">Find groups by location or issue category.</p>
+    <a class="btn btn-primary" href="{{ url_for('groups') }}">Browse groups</a></div></div></div>
+  {% if can_manage %}
+  <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body">
+    <h5 class="card-title">Technicians</h5><p class="text-secondary">Manage accounts, roles, and specialties.</p>
+    <a class="btn btn-primary" href="{{ url_for('technician_list') }}">Technician directory</a></div></div></div>
+  {% endif %}
+</div>
+{% endblock %}
