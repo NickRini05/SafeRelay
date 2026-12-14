@@ -9,6 +9,24 @@ SafeRelay helps IT support teams coordinate work across shifts. A technician can
 - Send and search messages, edit or delete your own messages, and track shift handoffs through acknowledgment.
 - Review staffing and communication dashboards.
 
+## Screenshots
+
+### Technician directory
+
+![Technician directory](docs/screenshots/technician-directory.webp)
+
+### Staffing dashboard
+
+![Staffing dashboard](docs/screenshots/staffing-dashboard.webp)
+
+### Ticket conversation
+
+![Ticket conversation](docs/screenshots/ticket-conversation.webp)
+
+### Group dashboard
+
+![Group dashboard](docs/screenshots/group-dashboard.webp)
+
 ## Team project
 
 A student team developed SafeRelay for Virginia Tech’s BIT 4444 course. Nick Rini contributed to the technician directory and profile pages, including search filters and the Flask queries that retrieve technician records from MySQL.
